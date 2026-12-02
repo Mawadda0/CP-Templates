@@ -2,12 +2,11 @@
 
 // finweck and 2d finweck are sutable for inverse operations (sum, xor, product)
 // all comments with "changes here" if we need to use template with any operation instead of summation
-class FenwickTree {
-private:
+struct FenwickTree
+{
     vector<int> bit;
     int n;
 
-public:
     FenwickTree(int n)
     {
         this->n = n;
