@@ -1,9 +1,8 @@
 #include <Template.h>
 
 
-class TreeAncestor
+struct TreeAncestor
 {
-private:
     int n, LOG;
     vector<vector<int>> up;
 
@@ -35,7 +34,6 @@ private:
         }
     }
 
-public:
     // Constructor using parent array
     TreeAncestor(int n, const vector<int> &parent)
     {
