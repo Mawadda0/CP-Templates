@@ -99,4 +99,31 @@ struct TreeAncestor
         }
         return up[a][0];
     }
+
+    vector<int> getPath(int u, int v)
+    {
+        int lca = getLCA(u, v);
+        vector<int> path, second;
+
+        while(u != lca)
+        {
+            path.push_back(u);
+            u = up[u][0];
+        }
+        path.push_back(lca);
+
+        while(v != lca)
+        {
+            second.push_back(v);
+            v = up[v][0];
+        }
+        reverse(all(second));
+
+        for(int node : second)
+        {
+            path.push_back(node);
+        }
+
+        return path;
+    }
 };
