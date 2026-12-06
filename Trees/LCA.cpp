@@ -1,7 +1,6 @@
 #include <Template.h>
 
-class TreeAncestor {
-private:
+struct TreeAncestor {
     int n;
     int LOG;
     vector<vector<int>> up;
@@ -43,7 +42,6 @@ private:
         }
     }
 
-public:
     TreeAncestor(int n, vector<int> & parent)
     {
         this->n = n;
