@@ -1,17 +1,29 @@
 #include <Template.h>
 
-struct TreeAncestor {
-    int n;
-    int LOG;
+struct TreeAncestor
+{
+    int n, LOG;
     vector<vector<int>> up;
     vector<int> depth;
-    
-    void build(vector<int> & parent)
+
+    void init(int n)
     {
-        for(int node = 0; node < n; node++)
+        this->n = n;
+        LOG = 1;
+        while((1LL << LOG) <= n)
+        {
+            LOG++;
+        }
+        up.assign(n + 1, vector<int>(LOG, 0));
+        depth.assign(n + 1, 0);
+    }
+
+    void build(vector<int> &parent)
+    {
+        for(int node = 1; node <= n; node++)
         {
             up[node][0] = parent[node];
-            if(node != 0 && parent[node] != -1)
+            if(node != 1)
             {
                 depth[node] = depth[parent[node]] + 1;
             }
@@ -19,17 +31,14 @@ struct TreeAncestor {
 
         for(int j = 1; j < LOG; j++)
         {
-            for(int node = 0; node < n; node++)
+            for(int node = 1; node <= n; node++)
             {
-                if(up[node][j - 1] != -1)
-                {
-                    up[node][j] = up[ up[node][j - 1] ][j - 1];
-                }
+                up[node][j] = up[up[node][j - 1]][j - 1];
             }
         }
     }
 
-    void dfs(int node, int p, int d, const vector<vector<int>> & adj, vector<int> & parent)
+    void dfs(int node, int p, int d, const vector<vector<int>> &adj, vector<int> &parent)
     {
         parent[node] = p;
         depth[node] = d;
@@ -42,36 +51,28 @@ struct TreeAncestor {
         }
     }
 
-    TreeAncestor(int n, vector<int> & parent)
+    TreeAncestor(int n, vector<int> &parent)
     {
-        this->n = n;
-        this->LOG = ceil(log2(n)) + 1;
-        up.assign(n, vector<int>(LOG, -1)); 
-        depth.assign(n, 0);
-
+        init(n);
         build(parent);
     }
 
-    TreeAncestor(int n, int root, const vector<vector<int>> & adj)
+    TreeAncestor(int n, int root, const vector<vector<int>> &adj)
     {
-        this->n = n;
-        this->LOG = ceil(log2(n)) + 1;
-        up.assign(n, vector<int>(LOG, -1)); 
-        depth.assign(n, 0);
-
-        vector<int> parent(n, -1);
-        dfs(root, -1, 0, adj, parent);
+        init(n);
+        vector<int> parent(n + 1, 0);
+        dfs(root, 0, 0, adj, parent);
         build(parent);
     }
-    
+
     int getKthAncestor(int node, int k)
     {
         for(int j = 0; j < LOG; j++)
         {
-            if(k & (1 << j))
+            if(k & (1LL << j))
             {
                 node = up[node][j];
-                if(node == -1) return -1;
+                if(node == 0) return 0;
             }
         }
         return node;
