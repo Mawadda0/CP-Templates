@@ -1,16 +1,17 @@
 #include <Template.h>
 
+// max_k is for maximum kth 
 struct TreeAncestor
 {
     int n, LOG;
     vector<vector<int>> up;
     vector<int> depth;
 
-    void init(int n)
+    void init(int n, ll max_k)
     {
         this->n = n;
         LOG = 1;
-        while((1LL << LOG) <= n)
+        while((1LL << LOG) <= max_k)
         {
             LOG++;
         }
@@ -51,21 +52,23 @@ struct TreeAncestor
         }
     }
 
-    TreeAncestor(int n, vector<int> &parent)
+    TreeAncestor(int n, vector<int> &parent, ll max_k = -1)
     {
-        init(n);
+        if(max_k == -1) max_k = n;
+        init(n, max_k);
         build(parent);
     }
 
-    TreeAncestor(int n, int root, const vector<vector<int>> &adj)
+    TreeAncestor(int n, int root, const vector<vector<int>> &adj, ll max_k = -1)
     {
-        init(n);
+        if(max_k == -1) max_k = n;
+        init(n, max_k);
         vector<int> parent(n + 1, 0);
         dfs(root, 0, 0, adj, parent);
         build(parent);
     }
 
-    int getKthAncestor(int node, int k)
+    int getKthAncestor(int node, ll k)
     {
         for(int j = 0; j < LOG; j++)
         {
