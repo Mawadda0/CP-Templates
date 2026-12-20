@@ -6,6 +6,7 @@ struct TreeAncestor
     int n, LOG;
     vector<vector<int>> up;
     vector<int> depth;
+    vector<int> par;
 
     void init(int n)
     {
@@ -17,6 +18,7 @@ struct TreeAncestor
         }
         up.assign(n + 1, vector<int>(LOG, 0));
         depth.assign(n + 1, 0);
+        par.assign(n + 1, 0);
     }
 
     
@@ -30,6 +32,7 @@ struct TreeAncestor
         vector<int> order = {1};
         up[1][0] = 0;
         depth[1] = 0;
+        par[1] = 1;
 
         for(int i = 0; i < sz(order); i++)
         {
@@ -57,6 +60,7 @@ struct TreeAncestor
     {
         parent[node] = p;
         depth[node] = d;
+        par[node] = p;
         for(int child : adj[node])
         {
             if(child != p)
@@ -133,10 +137,12 @@ struct TreeAncestor
             v = up[v][0];
         }
         reverse(all(second));
+
         for(int node : second)
         {
             path.push_back(node);
         }
+
         return path;
     }
 
