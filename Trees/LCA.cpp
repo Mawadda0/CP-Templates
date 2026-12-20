@@ -129,4 +129,11 @@ struct TreeAncestor
 
         return path;
     }
+
+    int getDistance(int u, int v)
+    {
+        int lca = getLCA(u, v);
+
+        return depth[u] + depth[v] - 2 * depth[lca];
+    }
 };
