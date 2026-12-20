@@ -7,11 +7,11 @@ struct TreeAncestor
     vector<vector<int>> up;
     vector<int> depth;
 
-    void init(int n, ll max_k)
+    void init(int n)
     {
         this->n = n;
         LOG = 1;
-        while((1LL << LOG) <= max_k)
+        while((1LL << LOG) <= n)
         {
             LOG++;
         }
@@ -19,14 +19,27 @@ struct TreeAncestor
         depth.assign(n + 1, 0);
     }
 
+    
     void build(vector<int> &parent)
     {
-        for(int node = 1; node <= n; node++)
+        vector<vector<int>> children(n + 1);
+        for(int node = 2; node <= n; node++)
         {
-            up[node][0] = parent[node];
-            if(node != 1)
+            children[parent[node]].push_back(node);
+        }
+        vector<int> order = {1};
+        up[1][0] = 0;
+        depth[1] = 0;
+
+        for(int i = 0; i < sz(order); i++)
+        {
+            int node = order[i];
+
+            for(int child : children[node])
             {
-                depth[node] = depth[parent[node]] + 1;
+                up[child][0] = node;
+                depth[child] = depth[node] + 1;
+                order.push_back(child);
             }
         }
 
@@ -38,6 +51,7 @@ struct TreeAncestor
             }
         }
     }
+
 
     void dfs(int node, int p, int d, const vector<vector<int>> &adj, vector<int> &parent)
     {
@@ -52,23 +66,21 @@ struct TreeAncestor
         }
     }
 
-    TreeAncestor(int n, vector<int> &parent, ll max_k = -1)
+    TreeAncestor(int n, vector<int> &parent)
     {
-        if(max_k == -1) max_k = n;
-        init(n, max_k);
+        init(n);
         build(parent);
     }
 
-    TreeAncestor(int n, int root, const vector<vector<int>> &adj, ll max_k = -1)
+    TreeAncestor(int n, int root, const vector<vector<int>> &adj)
     {
-        if(max_k == -1) max_k = n;
-        init(n, max_k);
+        init(n);
         vector<int> parent(n + 1, 0);
         dfs(root, 0, 0, adj, parent);
         build(parent);
     }
 
-    int getKthAncestor(int node, ll k)
+    int getKthAncestor(int node, int k)
     {
         for(int j = 0; j < LOG; j++)
         {
@@ -103,7 +115,7 @@ struct TreeAncestor
         return up[a][0];
     }
 
-    vector<int> getPath(int u, int v)
+    vector<int> getPaths(int u, int v)
     {
         int lca = getLCA(u, v);
         vector<int> path, second;
@@ -121,12 +133,10 @@ struct TreeAncestor
             v = up[v][0];
         }
         reverse(all(second));
-
         for(int node : second)
         {
             path.push_back(node);
         }
-
         return path;
     }
 
@@ -135,5 +145,10 @@ struct TreeAncestor
         int lca = getLCA(u, v);
 
         return depth[u] + depth[v] - 2 * depth[lca];
+    }
+
+    int getPath(int u, int v)
+    {
+        return getDistance(u, v) + 1;
     }
 };
